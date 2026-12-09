@@ -1,0 +1,30 @@
+[Unit]
+Description=redborder-syslog2kafka syslog collector daemon (x2kafka)
+After=network.target kafka.service
+
+[Service]
+User=root
+RuntimeDirectory=redborder-syslog2kafka
+ExecStart=/usr/bin/x2kafka /etc/redborder-syslog2kafka/config.json
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=5s
+
+# Hardening / Sandboxing Measures
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+# syslog listens on 514, a privileged port
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target
